@@ -128,6 +128,46 @@ func TestDateValid(t *testing.T) {
 	}
 }
 
+// Valid is the calendar's answer and nothing looser: the edge days of each month
+// and of the leap cycle hold, the day after them does not, and a value with any
+// padding or extra text around a real day is refused rather than trimmed.
+func TestDateValidBoundaries(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name string
+		date Date
+		want bool
+	}{
+		{"first day of the year", "2027-01-01", true},
+		{"last day of the year", "2027-12-31", true},
+		{"last day of a 30-day month", "2027-04-30", true},
+		{"last day of a 31-day month", "2027-01-31", true},
+		{"last day of February", "2027-02-28", true},
+		{"leap day in a century divisible by 400", "2000-02-29", true},
+		{"smallest four-digit year", "0000-01-01", true},
+		{"largest four-digit year", "9999-12-31", true},
+		{"leap day in a common year", "2027-02-29", false},
+		{"leap day in a century not divisible by 400", "2100-02-29", false},
+		{"day after the last of a 31-day month", "2027-01-32", false},
+		{"day zero", "2027-01-00", false},
+		{"month zero", "2027-00-01", false},
+		{"two-digit year", "27-01-01", false},
+		{"five-digit year", "20270-01-01", false},
+		{"month not padded", "2027-01-1", false},
+		{"leading space", " 2027-01-01", false},
+		{"trailing space", "2027-01-01 ", false},
+		{"trailing newline", "2027-01-01\n", false},
+		{"day-first order", "01-01-2027", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			if got := tc.date.Valid(); got != tc.want {
+				t.Errorf("Date(%q).Valid() = %v, want %v", tc.date, got, tc.want)
+			}
+		})
+	}
+}
+
 // The named day is the last day the acceptance holds and the cutover is midnight
 // UTC, which is the rule internal/run applies. The two fixed zones are what makes
 // this a test rather than an assertion about Format: each row is one clock reading
