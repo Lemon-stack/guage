@@ -1,6 +1,6 @@
 # ROADMAP: Gauge
 
-Last updated: 2026-12-19T18:00Z (merged main into task branch)
+Last updated: 2026-12-20T17:15Z (task 7.157)
 
 Roadmap version: 3
 
@@ -41,7 +41,7 @@ The repository is 100% ready when every task in Phases 0 to 6 is done and every 
 | 4 | Dogfood and release v0.1.0 | 4 | 9 | 44% |
 | 5 | v0.2 features | 11 | 12 | 91% |
 | 6 | Release v0.2.0 and community | 3 | 5 | 60% |
-| 7 (backlog) | Backlog | 144 | 148 | 97% |
+| 7 (backlog) | Backlog | 145 | 149 | 97% |
 | **Phases 0 to 6** | **Readiness total** | **73** | **81** | **90%** |
 | Gates | G1 to G10 | 8 | 10 | 80% |
 <!-- PROGRESS:END -->
@@ -376,6 +376,7 @@ Constraint on the two remaining experimental tasks: Gauge never builds or submit
 - [x] **7.147** test(main): pin `parseConcurrency` boundary behaviour at `cmd/stellar-gauge/main.go:113`. S. Deps: none. Done when: `cmd/stellar-gauge/main_test.go` asserts invalid and out-of-range values return `(0, false)` and valid values return the count. (done 2026-12-19; issue #315)
 - [x] **7.148** test(main): pin `validFormat` boundary behaviour at `cmd/stellar-gauge/main.go:121`. S. Deps: none. Done when: `cmd/stellar-gauge/main_test.go` asserts invalid formats return false and `text`, `json`, `markdown` return true. (done 2026-12-19; issue #316)
 - [x] **7.149** test(main): pin `reportError` boundary behaviour at `cmd/stellar-gauge/main.go:127`. S. Deps: none. Done when: `cmd/stellar-gauge/main_test.go` asserts wrapped `run.ErrUsage` returns `model.ExitUsage`, other errors return `model.ExitSource`, and the message is written to stderr. (done 2026-12-19; issue #317)
+- [x] **7.157** test(policy): pin `Date.Expired` boundary behaviour at `internal/policy/accept.go:33`. S. Deps: none. Done when: `internal/policy/accept_test.go` asserts the last instant of the expiry day returns false, the first instant of the next UTC day returns true, a non-UTC clock follows the UTC day and an invalid date reads as expired. (done 2026-12-20; issue #347)
 
 ## 6. Dependency map (critical path)
 
@@ -427,6 +428,7 @@ Newest first. One row per merged change.
 
 | Date (UTC) | Change | Tasks |
 |---|---|---|
+| 2026-12-20 | Task 7.157 (closing #347): `internal/policy/accept_test.go` pins `Date.Expired` at the last instant of the expiry day, the first instant after it, a non-UTC clock either side of the UTC cutover and invalid dates. No production code changed; the generator gained the matching backlog row. | 7.157 |
 | 2026-12-19 | Task 7.132 (closing #219): `scripts/generate_issues.sh --update` compares each existing issue with what the current row would produce and PATCHes only those whose title, generated labels or row-derived sections changed, so a hand edit elsewhere survives; `scripts/test_generate_update.sh` counts the PATCH calls through a `gh` stub. | 7.132 |
 | 2026-12-19 | Task 7.131 (closing #218): `scripts/roadmap_progress.sh` answers an unknown option with a usage line and exit 2 instead of reading it as a file name, and `scripts/test_script_args.sh` pins the exit code and first line of each invocation of both roadmap scripts. | 7.131 |
 | 2026-12-19 | Task 7.130 (closing #217): `scripts/sync_readme.py` formats every badge through a new `render_badge`, and `scripts/test_badge_json.py` pins its bytes, key set and `schemaVersion`. Badge values are unchanged. | 7.130 |

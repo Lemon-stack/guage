@@ -156,6 +156,39 @@ func TestDateExpired(t *testing.T) {
 	}
 }
 
+// The last nanosecond of the named UTC day is the boundary: it still holds, and the
+// next instant does not.
+func TestDateExpiredBoundary(t *testing.T) {
+	t.Parallel()
+	expiry := Date("2026-11-04")
+	lagos := time.FixedZone("UTC+1", 60*60)
+	for _, tc := range []struct {
+		name string
+		date Date
+		now  time.Time
+		want bool
+	}{
+		{"last instant of the expiry day", expiry, time.Date(2026, 11, 4, 23, 59, 59, 999999999, time.UTC), false},
+		{"first instant of the expiry day", expiry, time.Date(2026, 11, 4, 0, 0, 0, 0, time.UTC), false},
+		{"well before the expiry day", expiry, time.Date(2026, 6, 15, 12, 0, 0, 0, time.UTC), false},
+		{"first instant of the day after", expiry, time.Date(2026, 11, 5, 0, 0, 0, 0, time.UTC), true},
+		{"well after the expiry day", expiry, time.Date(2027, 3, 1, 12, 0, 0, 0, time.UTC), true},
+		{"non-UTC clock on the next local day still inside the UTC day", expiry, time.Date(2026, 11, 5, 0, 30, 0, 0, lagos), false},
+		{"non-UTC clock past the UTC day", expiry, time.Date(2026, 11, 5, 1, 0, 0, 0, lagos), true},
+		{"leap day holds on itself", "2028-02-29", time.Date(2028, 2, 29, 23, 59, 59, 0, time.UTC), false},
+		{"empty date", "", time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC), true},
+		{"impossible calendar day", "2026-02-30", time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC), true},
+		{"datetime instead of date", "2026-11-04T23:59:59Z", time.Date(2026, 11, 4, 0, 0, 0, 0, time.UTC), true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			if got := tc.date.Expired(tc.now); got != tc.want {
+				t.Errorf("Date(%q).Expired(%s) = %v, want %v", tc.date, tc.now.Format(time.RFC3339Nano), got, tc.want)
+			}
+		})
+	}
+}
+
 // An acceptance may name the network it holds for. The value is validated with the
 // same function as the top-level network, so an alias and a full passphrase are
 // both accepted and a near miss is refused rather than silently matching nothing.
