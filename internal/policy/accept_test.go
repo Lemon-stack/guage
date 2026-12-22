@@ -154,11 +154,12 @@ func TestDateExpired(t *testing.T) {
 			}
 		})
 	}
+	t.Run("TestDateExpiredBoundary", testDateExpiredBoundary)
 }
 
 // The last nanosecond of the named UTC day is the boundary: it still holds, and the
 // next instant does not.
-func TestDateExpiredBoundary(t *testing.T) {
+func testDateExpiredBoundary(t *testing.T) {
 	t.Parallel()
 	expiry := Date("2026-11-04")
 	lagos := time.FixedZone("UTC+1", 60*60)
