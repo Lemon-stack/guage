@@ -2,7 +2,7 @@ package model
 
 import "testing"
 
-func TestSeverityRankBoundaries(t *testing.T) {
+func testSeverityRankBoundaries(t *testing.T) {
 	t.Parallel()
 
 	for _, tt := range []struct {
@@ -24,7 +24,7 @@ func TestSeverityRankBoundaries(t *testing.T) {
 	}
 }
 
-func TestSeverityRankOrdering(t *testing.T) {
+func testSeverityRankOrdering(t *testing.T) {
 	t.Parallel()
 
 	ordered := []Severity{Severity(3), SevInfo, SevWarn, SevHigh}
