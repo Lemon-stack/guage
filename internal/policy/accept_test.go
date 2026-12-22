@@ -126,12 +126,13 @@ func TestDateValid(t *testing.T) {
 			t.Errorf("Date(%q).Valid() = %v, want %v", tc.date, got, tc.want)
 		}
 	}
+	t.Run("TestDateValidBoundaries", testDateValidBoundaries)
 }
 
 // Valid is the calendar's answer and nothing looser: the edge days of each month
 // and of the leap cycle hold, the day after them does not, and a value with any
 // padding or extra text around a real day is refused rather than trimmed.
-func TestDateValidBoundaries(t *testing.T) {
+func testDateValidBoundaries(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
 		name string
