@@ -6,7 +6,7 @@ import (
 	"github.com/posture-sec/guage/internal/model"
 )
 
-func TestSeverityMarshalJSONBoundaries(t *testing.T) {
+func testSeverityMarshalJSONBoundaries(t *testing.T) {
 	t.Parallel()
 
 	for _, tt := range []struct {

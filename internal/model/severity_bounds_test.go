@@ -78,4 +78,5 @@ func TestSeverityBounds(t *testing.T) {
 			}
 		}
 	})
+	t.Run("TestSeverityMarshalJSONBoundaries", testSeverityMarshalJSONBoundaries)
 }
